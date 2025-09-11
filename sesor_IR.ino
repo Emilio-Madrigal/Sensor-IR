@@ -1,12 +1,4 @@
-void setup() {
-  // put your setup code here, to run once:
-
-}
-
-void loop() {
-  // put your main code here, to run repeatedly:
-
-}int sensorC = 6;
+int sensorC = 6;
 int sensorD = 7;
 int sensorI = 8;
 int led = 13;  
@@ -23,29 +15,37 @@ void setup() {
   pinMode(sensorI, INPUT);
   pinMode(led, OUTPUT);
   Serial.begin(9600);
+
+  pinMode(enable0, OUTPUT);
+  pinMode(enable1, OUTPUT);
+  pinMode(pinMotorA1, OUTPUT);
+  pinMode(pinMotorA2, OUTPUT);
+  pinMode(pinMotorB1, OUTPUT);
+  pinMode(pinMotorB2, OUTPUT);
 }
 
 void loop() {
   int valorC = digitalRead(sensorC);
   int valorI = digitalRead(sensorI);
   int valorD = digitalRead(sensorD);
-  Serial.println(valor);
+  Serial.println(valorC);
+  Serial.println(valorI);
+  Serial.println(valorD);
   
     if (valorC == LOW) {//negro  
       retroMotor(valorD,valorI);
       digitalWrite(led, HIGH);
     } else {  //blanco
-      avanzarMotor();
+      avanzarMotor();//aqui tambien va a estar el modo cazador
       digitalWrite(led, LOW);
     }
-  }
+}
   
-  void encenderMotor(){
-    digitalWrite(enable0, HIGH);
-    digitalWrite(enable1, HIGH);
+void encenderMotor(){
+  digitalWrite(enable0, HIGH);
+  digitalWrite(enable1, HIGH);
 
 }
-
 void avanzarMotor(){
   delay(700);
   encenderMotor();
@@ -58,27 +58,34 @@ void avanzarMotor(){
 }
 
 void retroMotor(int D,int I){
-   encenderMotor();
-  if(D!=0 && I!=0){// no me acuerdo si 0 era negro o blanco cambia esto si sale algo mal emilio del futuro
-    Serial.println("ambos motores moviendoce hacia atras");
-    digitalWrite(pinMotorA1, LOW);
-    digitalWrite(pinMotorA2, HIGH);
-    
-    digitalWrite(pinMotorB1, LOW);
-    digitalWrite(pinMotorB2, HIGH);
-    }
-  delay(400); 
-
-
+  if (I == LOW) {  //negro en izquierda
+    Serial.println("giro a la derecha");
+    girarD();
+  } 
+  else if (D == LOW) {  //negro en derecha
+    Serial.println("giro a la izquierda");
+    girarI();
+  } 
+  while (digitalRead(sensorC) != LOW) {
+    retroceder();
+    Serial.println("de reversa mami");
+    delay(50);
+  }
 }
-void girarD(){//derecha
+void retroceder(){
+  digitalWrite(pinMotorA1, LOW);
+  digitalWrite(pinMotorA2, HIGH);
+  digitalWrite(pinMotorB1, LOW);
+  digitalWrite(pinMotorB2, HIGH);  
+}
+void girarD(){
   digitalWrite(pinMotorA1, HIGH);
   digitalWrite(pinMotorA2,LOW);
   
   digitalWrite(pinMotorB1, LOW);
   digitalWrite(pinMotorB2, HIGH);
 }
-void girarI(){//izquierda
+void girarI(){
   digitalWrite(pinMotorA1, LOW);
   digitalWrite(pinMotorA2,HIGH);
   
